@@ -75,12 +75,12 @@ function renderRoster() {
 
     // Calculate total overall rating from all active players
     const totalOverallRating = playerRoster.reduce((total, player) => {
-    return total + player.overall;
+    return total + (isNaN(player.overall) ? 0 : player.overall);
     }, 0);
 
     // Calculate total age from all active players
     const totalAge = playerRoster.reduce((total, player) => {
-    return total + player.age;
+    return total + (isNaN(player.age) ? 0 : player.age);
     }, 0);
 
     // If there are no players, avoid showing NaN for averages
@@ -127,7 +127,7 @@ document.getElementById("runActionBtn").addEventListener("click", function() {
 
     if (selectedAction === "addPlayerBtn") {
 
-        const nameInput = document.getElementById("playerName").value;
+        const nameInput = document.getElementById("playerName").value.trim();
 
         const positionInput = document.getElementById("playerPosition").value;
 
@@ -145,8 +145,15 @@ document.getElementById("runActionBtn").addEventListener("click", function() {
 
         const unitInput = document.getElementById("playerUnit").value;
 
+        // Reject blank / non-numeric Age, Overall, or Salary up front, so a
+        // NaN can never bypass the salary cap check or poison the totals
+        if (Number.isNaN(ageInput) || Number.isNaN(overallInput) || Number.isNaN(salaryInput)) {
+            alert("Please enter a valid number for Age, Overall, and Salary.");
+            return;
+        }
+
         // Check if the player already exists in the active roster
-        const existingPlayer = playerRoster.find(player => player.name === nameInput);
+        const existingPlayer = playerRoster.find(player => player.name.trim().toLowerCase() === nameInput.toLowerCase());
 
         // Calculate current total salary before adding the new player
         const totalSalary = playerRoster.reduce((total, player) => {
@@ -174,11 +181,21 @@ document.getElementById("runActionBtn").addEventListener("click", function() {
                 removedPlayers.splice(removedIndex, 1);
             }
 
+            // If this player was previously traded, remove them from tradedPlayers
+            const tradedIndex = tradedPlayers.findIndex(
+                player => player.name === nameInput
+            );
+
+            if (tradedIndex !== -1) {
+                tradedPlayers.splice(tradedIndex, 1);
+            }
+
             // Add player back to the active roster
             addPlayer(nameInput, positionInput, ageInput, overallInput, salaryInput, unitInput);
 
             renderRoster();
             renderRemovedPlayers();
+            renderTradedPlayers();
 }
 
     // ======================================================
@@ -334,7 +351,7 @@ document.getElementById("sortBtn").addEventListener("click", function() {
         playerRoster.sort((a, b) => b.overall - a.overall);
         renderRoster();
     
-    // TODO: This option says sortSalary, but currently uses overall comparison
+    // Sort players from highest salary to lowest salary
     } else if (arrangeAction === "sortSalary") {
         playerRoster.sort((a, b) => b.salary - a.salary);
         renderRoster();
@@ -365,6 +382,11 @@ document.getElementById("editAgeBtn").addEventListener("click", function() {
     const nameInput = document.getElementById("playerName").value;
     const ageInput = parseInt(document.getElementById("playerAge").value);
 
+    if (Number.isNaN(ageInput)) {
+        alert("Please enter a valid number for Age.");
+        return;
+    }
+
     const playerToEdit = playerRoster.find(player => player.name === nameInput);
 
     if (playerToEdit) {
@@ -380,6 +402,11 @@ document.getElementById("editOverallBtn").addEventListener("click", function() {
     const nameInput = document.getElementById("playerName").value;
     const overallInput = parseInt(document.getElementById("playerOverall").value);
 
+    if (Number.isNaN(overallInput)) {
+        alert("Please enter a valid number for Overall.");
+        return;
+    }
+
     const playerToEdit = playerRoster.find(player => player.name === nameInput);
 
     if (playerToEdit) {
@@ -394,6 +421,11 @@ document.getElementById("editOverallBtn").addEventListener("click", function() {
 document.getElementById("editSalaryBtn").addEventListener("click", function() {
     const nameInput = document.getElementById("playerName").value;
     const salaryInput = parseInt(document.getElementById("salaryCap").value);
+
+    if (Number.isNaN(salaryInput)) {
+        alert("Please enter a valid number for Salary.");
+        return;
+    }
 
     const playerToEdit = playerRoster.find(player => player.name === nameInput);
 
@@ -416,4 +448,14 @@ document.getElementById("editSalaryBtn").addEventListener("click", function() {
     } else {
         alert("Player not found in roster.");
     }
+});
+
+// ======================================================
+// STANDALONE TRADE BUTTON
+// ======================================================
+
+// Reuse the existing trade logic: select the Trade action, then run it
+document.getElementById("tradePlayerBtn").addEventListener("click", function() {
+    document.getElementById("actionSelect").value = "tradePlayerBtn";
+    document.getElementById("runActionBtn").click();
 });

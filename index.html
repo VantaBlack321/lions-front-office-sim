@@ -1,78 +1,91 @@
-<!-- Main page title -->
-<h1>Lions GM Simulator</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lions GM Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-<!-- Player input fields -->
-<input id="playerName" placeholder="Player Name">
-<input id="playerPosition" placeholder="Position">
-<input id="playerAge" placeholder="Age">
-<input id="playerOverall" placeholder="Overall">
-<input id="salaryCap" placeholder="Salary Cap">
+  <!-- Main page title -->
+  <h1>Lions GM Simulator</h1>
 
-<!-- Main action dropdown: choose what roster action to run -->
-<select id="actionSelect">
-  <option value="addPlayerBtn">Add Player</option>
-  <option value="removePlayerBtn">Remove Player</option>
-  <option value="clearRosterBtn">Clear Roster</option>
-  <option value="tradePlayerBtn">Trade Player</option>
-</select>
+  <!-- Player input fields -->
+  <input id="playerName" placeholder="Player Name">
+  <input id="playerPosition" placeholder="Position">
+  <input id="playerAge" placeholder="Age">
+  <input id="playerOverall" placeholder="Overall">
+  <input id="salaryCap" placeholder="Salary Cap">
 
-<!-- Sort dropdown: choose how to arrange the active roster -->
-<select id="actionArrange">
-  <option value="sortAge">Sort by Age</option>
-  <option value="sortOverall">Sort by Overall</option>
-  <option value="sortSalary">Sort by Salary</option>
-</select>
+  <!-- Main action dropdown: choose what roster action to run -->
+  <select id="actionSelect">
+    <option value="addPlayerBtn">Add Player</option>
+    <option value="removePlayerBtn">Remove Player</option>
+    <option value="clearRosterBtn">Clear Roster</option>
+    <option value="tradePlayerBtn">Trade Player</option>
+  </select>
 
-<!-- Player unit/category dropdown -->
-<select id="playerUnit">
-  <option value="Offense">Offense</option>
-  <option value="Defense">Defense</option>
-  <option value="Special Teams">Special Teams</option>
-</select>
+  <!-- Sort dropdown: choose how to arrange the active roster -->
+  <select id="actionArrange">
+    <option value="sortAge">Sort by Age</option>
+    <option value="sortOverall">Sort by Overall</option>
+    <option value="sortSalary">Sort by Salary</option>
+  </select>
 
-<!-- Reason used when moving a player to removedPlayers -->
-<input id="removeReason" placeholder="Reason for removal">
+  <!-- Player unit/category dropdown -->
+  <select id="playerUnit">
+    <option value="Offense">Offense</option>
+    <option value="Defense">Defense</option>
+    <option value="Special Teams">Special Teams</option>
+  </select>
 
-<!-- Main roster action buttons -->
-<button id="runActionBtn">Run Action</button>
-<button id="sortBtn">Sort Roster</button>
+  <!-- Reason used when moving a player to removedPlayers -->
+  <input id="removeReason" placeholder="Reason for removal">
 
-<!-- Edit buttons for updating specific player properties -->
-<button id="editPositionBtn">Edit Position</button>
-<button id="editAgeBtn">Edit Age</button>
-<button id="editOverallBtn">Edit Overall</button>
-<button id="editSalaryBtn"> Edit Salary</button>
+  <!-- Main roster action buttons -->
+  <button id="runActionBtn">Run Action</button>
+  <button id="sortBtn">Sort Roster</button>
 
-<!-- Roster summary metrics -->
-<h2 id="averageOverallRating"> Average Overall Rating: x </h2>
-<h2 id="averageAges"> Average Ages: x</h2>
-<h2 id="remainingSalaryCap"> Remaining Salary Cap: x </h2>
+  <!-- Edit buttons for updating specific player properties -->
+  <button id="editPositionBtn">Edit Position</button>
+  <button id="editAgeBtn">Edit Age</button>
+  <button id="editOverallBtn">Edit Overall</button>
+  <button id="editSalaryBtn"> Edit Salary</button>
 
-<!-- Active roster display -->
-<h2>Active Players:</h2>
-<div id="rosterDisplay"></div>
+  <!-- Roster summary metrics -->
+  <h2 id="averageOverallRating"> Average Overall Rating: x </h2>
+  <h2 id="averageAges"> Average Ages: x</h2>
+  <h2 id="remainingSalaryCap"> Remaining Salary Cap: x </h2>
 
-<!-- Removed players display -->
-<h2>Removed Players:</h2>
-<div id="removedPlayersDisplay"></div>
+  <!-- Active roster display -->
+  <h2>Active Players:</h2>
+  <div id="rosterDisplay"></div>
 
-<!-- Traded players display -->
-<h2>Traded Players:</h2>
-<div id="tradedPlayersDisplay"></div>
+  <!-- Removed players display -->
+  <h2>Removed Players:</h2>
+  <div id="removedPlayersDisplay"></div>
 
-<!-- Trade details inputs -->
-<input id="tradeReturn" placeholder="Received in return">
-<input id="tradeReason" placeholder="Reason for trade">
+  <!-- Traded players display -->
+  <h2>Traded Players:</h2>
+  <div id="tradedPlayersDisplay"></div>
 
-<!-- Team dropdown for trade destination -->
-<select id="tradeTeam">
-  <option value="Chicago Bears">Chicago Bears</option>
-  <option value="Green Bay Packers">Green Bay Packers</option>
-  <option value="Minnesota Vikings">Minnesota Vikings</option>
-</select>
+  <!-- Trade details inputs -->
+  <input id="tradeReturn" placeholder="Received in return">
+  <input id="tradeReason" placeholder="Reason for trade">
 
-<!-- Optional standalone trade button if you later add a separate trade event listener -->
-<button id="tradePlayerBtn">Trade Player</button>
+  <!-- Team dropdown for trade destination -->
+  <select id="tradeTeam">
+    <option value="Chicago Bears">Chicago Bears</option>
+    <option value="Green Bay Packers">Green Bay Packers</option>
+    <option value="Minnesota Vikings">Minnesota Vikings</option>
+  </select>
 
-<!-- Connect HTML page to JavaScript logic -->
-<script src="script.js"></script>
+  <!-- Standalone trade button: wired in script.js to the same trade logic as the Run Action dropdown -->
+  <button id="tradePlayerBtn">Trade Player</button>
+
+  <!-- Connect HTML page to JavaScript logic -->
+  <script src="script.js"></script>
+
+</body>
+</html>
