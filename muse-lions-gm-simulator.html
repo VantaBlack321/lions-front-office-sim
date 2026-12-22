@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lions GM Simulator — MUSE'S VERSION</title>
+<style>
+  :root{
+    --blue:#0076B6; --blue-dark:#0a1622; --panel:#101f30; --panel2:#16293e;
+    --silver:#C4CED4; --text:#e8eef2; --muted:#93a7b5; --red:#e05252; --green:#3fae6a;
+    --gold:#f0b429; --line:#24405a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--blue-dark);color:var(--text)}
+  .wrap{max-width:1060px;margin:0 auto;padding:16px 14px 48px}
+  header{border-bottom:3px solid var(--blue);padding:10px 0 14px;margin-bottom:14px}
+  .badge{display:inline-block;background:var(--gold);color:#1a1405;font-weight:700;font-size:12px;letter-spacing:.08em;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+  h1{margin:8px 0 2px;font-size:30px;letter-spacing:.01em}
+  h1 .blue{color:var(--blue)}
+  .sub{color:var(--muted);font-size:14px;line-height:1.45}
+  .sub b{color:var(--silver)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .card .label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .card .value{font-size:22px;font-weight:700;margin-top:3px}
+  .card .value.red{color:var(--red)} .card .value.green{color:var(--green)}
+  .capbar{height:14px;background:#0b2236;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 2px}
+  .capbar > div{height:100%;background:linear-gradient(90deg,var(--blue),#35a0db);width:0%}
+  .capbar.over > div{background:linear-gradient(90deg,#b02a2a,var(--red))}
+  .capnote{font-size:12px;color:var(--muted)}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+  h2{margin:0 0 10px;font-size:18px}
+  h2 .tag{font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase;letter-spacing:.07em}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 10px;font-size:14px;width:100%}
+  .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{filter:brightness(1.12)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--silver)}
+  .btn.danger{background:#8f2f2f}
+  .btn.small{padding:5px 9px;font-size:12px;border-radius:6px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;user-select:none}
+  th:hover{color:var(--text)}
+  td.num,th.num{text-align:right}
+  .ovr{font-weight:700}
+  .ovr.elite{color:var(--gold)} .ovr.good{color:var(--green)}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--silver)}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  .scroll{overflow-x:auto}
+  .ledger li{margin:4px 0;font-size:14px}
+  footer{color:var(--muted);font-size:13px;line-height:1.55;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+  footer b{color:var(--silver)}
+  @media (max-width:560px){ h1{font-size:24px} .card .value{font-size:19px} th,td{padding:7px 6px;font-size:13px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="badge">Muse's Version</span>
+  <h1>Lions GM Simulator <span class="blue">— by Muse</span></h1>
+  <p class="sub">Same job as Ryan's original, same <b>$301.2M cap</b> — different GM philosophy. This one starts with the
+  <b>real Lions core already on the roster</b> (seeded cap figures are approximate, for sandbox play), cuts and trades leave
+  <b>dead money</b> behind, and your front office <b>saves automatically</b> in this browser. Ryan's file is untouched — this is the comparison build.</p>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="label">Cap Used</div><div class="value" id="capUsed">—</div></div>
+  <div class="card"><div class="label">Cap Space Left</div><div class="value" id="capLeft">—</div></div>
+  <div class="card"><div class="label">Dead Money</div><div class="value red" id="deadTotal">—</div></div>
+  <div class="card"><div class="label">Roster Size</div><div class="value" id="rosterSize">—</div></div>
+  <div class="card"><div class="label">Avg Overall</div><div class="value" id="avgOvr">—</div></div>
+  <div class="card"><div class="label">Avg Age</div><div class="value" id="avgAge">—</div></div>
+</div>
+<div class="capbar" id="capBar"><div></div></div>
+<p class="capnote" id="capNote"></p>
+
+<section>
+  <h2>Add / Edit Player</h2>
+  <div class="form">
+    <div><label>Player Name</label><input id="fName" placeholder="e.g. Jahmyr Gibbs"></div>
+    <div><label>Position</label><input id="fPos" placeholder="QB / RB / WR / EDGE…"></div>
+    <div><label>Unit</label><select id="fUnit"><option>Offense</option><option>Defense</option><option>Special Teams</option></select></div>
+    <div><label>Age</label><input id="fAge" type="number" min="18" max="50" placeholder="25"></div>
+    <div><label>Overall (0–99)</label><input id="fOvr" type="number" min="0" max="99" placeholder="88"></div>
+    <div><label>Cap Hit ($M / year)</label><input id="fSal" type="number" min="0" step="0.1" placeholder="12.5"></div>
+    <div><label>Guaranteed % (dead money if cut)</label><input id="fGuar" type="number" min="0" max="100" placeholder="35"></div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="addBtn">Add Player</button>
+    <button class="btn ghost" id="saveEditBtn" style="display:none">Save Edit</button>
+    <button class="btn ghost" id="cancelEditBtn" style="display:none">Cancel Edit</button>
+  </div>
+  <p class="capnote">Muse rule: cutting a player costs his guaranteed % as dead money. Trading costs half that — the new team eats the rest. No free exits.</p>
+</section>
+
+<section>
+  <h2>Active Roster <span class="tag">click a column to sort</span></h2>
+  <div class="btnrow" style="margin:0 0 10px">
+    <button class="btn ghost small" data-filter="All">All</button>
+    <button class="btn ghost small" data-filter="Offense">Offense</button>
+    <button class="btn ghost small" data-filter="Defense">Defense</button>
+    <button class="btn ghost small" data-filter="Special Teams">Special Teams</button>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr>
+      <th data-sort="name">Player</th><th data-sort="pos">Pos</th><th data-sort="unit">Unit</th>
+      <th class="num" data-sort="age">Age</th><th class="num" data-sort="ovr">OVR</th>
+      <th class="num" data-sort="salary">Cap Hit</th><th class="num" data-sort="guar">Guar %</th><th>Actions</th>
+    </tr></thead>
+    <tbody id="rosterBody"></tbody>
+  </table></div>
+  <p class="empty" id="rosterEmpty" style="display:none">Roster is empty. Bold strategy.</p>
+</section>
+
+<section>
+  <h2>Trade Desk</h2>
+  <div class="form">
+    <div><label>Player (pick from roster)</label><select id="tPlayer"></select></div>
+    <div><label>Trade To</label><select id="tTeam"></select></div>
+    <div><label>Received in Return</label><input id="tReturn" placeholder="e.g. 2027 2nd-round pick"></div>
+    <div><label>Reason</label><input id="tReason" placeholder="Why are we doing this?"></div>
+  </div>
+  <div class="btnrow"><button class="btn" id="tradeBtn">Execute Trade</button></div>
+  <p class="capnote">Yes, you can trade with Green Bay. Brad Holmes would never. You're not Brad Holmes.</p>
+</section>
+
+<section>
+  <h2>Cut List <span class="tag">with reasons</span></h2>
+  <ul class="ledger" id="cutList"></ul>
+  <p class="empty" id="cutEmpty">Nobody cut yet.</p>
+</section>
+
+<section>
+  <h2>Traded Away</h2>
+  <ul class="ledger" id="tradeList"></ul>
+  <p class="empty" id="tradeEmpty">No trades yet.</p>
+</section>
+
+<section>
+  <h2>Dead Money Ledger</h2>
+  <ul class="ledger" id="deadList"></ul>
+  <p class="empty" id="deadEmpty">Clean books. For now.</p>
+</section>
+
+<div class="btnrow">
+  <button class="btn ghost" id="resetBtn">Reset to Seeded Lions Roster</button>
+  <button class="btn danger" id="clearBtn">Clear Everything</button>
+</div>
+
+<footer>
+  <b>About this file:</b> <b>muse-lions-gm-simulator.html</b> — written entirely by Muse as a comparison build, at Ryan's request,
+  next to his original <b>Lions GM Simulator</b> (index.html / script.js / style.css), which is unchanged.
+  Differences from Ryan's version: seeded real roster instead of an empty sheet, dead money on cuts and trades,
+  all 32 trade partners instead of just the NFC North, automatic saving, and a cap health bar.
+  Same salary cap ($301,200,000) and the same core moves: add, cut, trade, sort, edit.
+</footer>
+
+</div>
+<script>
+"use strict";
+// ============================================================
+// LIONS GM SIMULATOR — MUSE'S VERSION
+// Same cap and core moves as Ryan's original. Muse's twists:
+// seeded real roster, dead money, all 32 trade partners,
+// automatic saving (localStorage), cap health bar.
+// ============================================================
+
+const CAP_MAX = 301200000; // identical to Ryan's version, on purpose
+
+const TEAMS = ["Arizona Cardinals","Atlanta Falcons","Baltimore Ravens","Buffalo Bills","Carolina Panthers","Chicago Bears","Cincinnati Bengals","Cleveland Browns","Dallas Cowboys","Denver Broncos","Green Bay Packers","Houston Texans","Indianapolis Colts","Jacksonville Jaguars","Kansas City Chiefs","Las Vegas Raiders","Los Angeles Chargers","Los Angeles Rams","Miami Dolphins","Minnesota Vikings","New England Patriots","New Orleans Saints","New York Giants","New York Jets","Philadelphia Eagles","Pittsburgh Steelers","San Francisco 49ers","Seattle Seahawks","Tampa Bay Buccaneers","Tennessee Titans","Washington Commanders"];
+
+// Seeded 2026 Lions core. Cap hits are approximate sandbox figures.
+const SEED = [
+  // name, pos, unit, age, ovr, capHit $M, guaranteed %
+  ["Jared Goff","QB","Offense",32,93,57.0,60],
+  ["Jahmyr Gibbs","RB","Offense",24,96,5.5,80],
+  ["David Montgomery","RB","Offense",29,88,8.5,40],
+  ["Amon-Ra St. Brown","WR","Offense",27,97,30.0,55],
+  ["Jameson Williams","WR","Offense",25,90,17.0,50],
+  ["Sam LaPorta","TE","Offense",25,91,4.0,70],
+  ["Penei Sewell","RT","Offense",26,98,28.0,60],
+  ["Taylor Decker","LT","Offense",33,85,19.0,30],
+  ["Graham Glasgow","G","Offense",34,80,7.0,25],
+  ["Tate Ratledge","G","Offense",25,78,2.0,60],
+  ["Christian Mahogany","G","Offense",26,76,1.5,20],
+  ["Aidan Hutchinson","EDGE","Defense",26,97,35.0,65],
+  ["Alim McNeill","DT","Defense",26,88,24.0,55],
+  ["Tyleik Williams","DT","Defense",24,79,3.0,70],
+  ["Jack Campbell","LB","Defense",26,90,5.0,70],
+  ["Derrick Barnes","LB","Defense",27,80,5.0,40],
+  ["Brian Branch","S","Defense",25,93,3.5,70],
+  ["Kerby Joseph","S","Defense",25,92,18.0,55],
+  ["Terrion Arnold","CB","Defense",23,82,4.0,70],
+  ["D.J. Reed","CB","Defense",29,85,13.0,45],
+  ["Amik Robertson","CB","Defense",28,80,6.0,35],
+  ["Jake Bates","K","Special Teams",27,86,1.5,30],
+  ["Jack Fox","P","Special Teams",30,88,3.5,40]
+].map(r => ({name:r[0], pos:r[1], unit:r[2], age:r[3], ovr:r[4], salary:Math.round(r[5]*1e6), guar:r[6]}));
+
+const LS_KEY = "museLionsGMv1";
+let state = load() || freshState();
+let sortKey = "ovr", sortDir = -1, unitFilter = "All", editingName = null;
+
+function freshState(){ return { roster: JSON.parse(JSON.stringify(SEED)), removed: [], traded: [], dead: [] }; }
+function load(){ try { const s = localStorage.getItem(LS_KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const money = n => n >= 1e6 ? "$" + (n/1e6).toFixed(1) + "M" : "$" + Math.round(n).toLocaleString();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function totals(){
+  const sal = state.roster.reduce((t,p)=>t+p.salary,0);
+  const dead = state.dead.reduce((t,d)=>t+d.amount,0);
+  return { sal, dead, used: sal+dead, left: CAP_MAX-(sal+dead) };
+}
+
+function render(){
+  const t = totals();
+  $("capUsed").textContent = money(t.used);
+  const left = $("capLeft");
+  left.textContent = money(t.left);
+  left.className = "value " + (t.left < 0 ? "red" : "green");
+  $("deadTotal").textContent = money(t.dead);
+  $("rosterSize").textContent = state.roster.length;
+  const n = state.roster.length;
+  $("avgOvr").textContent = n ? (state.roster.reduce((a,p)=>a+p.ovr,0)/n).toFixed(1) : "—";
+  $("avgAge").textContent = n ? (state.roster.reduce((a,p)=>a+p.age,0)/n).toFixed(1) : "—";
+  const pct = Math.min(100, t.used/CAP_MAX*100);
+  const bar = $("capBar");
+  bar.querySelector("div").style.width = pct + "%";
+  bar.className = "capbar" + (t.left < 0 ? " over" : "");
+  $("capNote").textContent = t.left < 0
+    ? "OVER THE CAP by " + money(-t.left) + ". The league office has questions."
+    : pct.toFixed(1) + "% of the $301.2M cap committed (" + money(t.sal) + " roster + " + money(t.dead) + " dead).";
+
+  // roster table
+  let rows = state.roster.filter(p => unitFilter==="All" || p.unit===unitFilter);
+  rows.sort((a,b)=>{
+    const x = a[sortKey], y = b[sortKey];
+    return (typeof x === "string" ? x.localeCompare(y) : x-y) * sortDir;
+  });
+  $("rosterBody").innerHTML = rows.map(p => `
+    <tr>
+      <td><b>${esc(p.name)}</b></td><td>${esc(p.pos)}</td><td><span class="pill">${esc(p.unit)}</span></td>
+      <td class="num">${p.age}</td>
+      <td class="num"><span class="ovr ${p.ovr>=95?"elite":p.ovr>=88?"good":""}">${p.ovr}</span></td>
+      <td class="num">${money(p.salary)}</td><td class="num">${p.guar}%</td>
+      <td>
+        <button class="btn ghost small" data-edit="${esc(p.name)}">Edit</button>
+        <button class="btn danger small" data-cut="${esc(p.name)}">Cut</button>
+      </td>
+    </tr>`).join("");
+  $("rosterEmpty").style.display = state.roster.length ? "none" : "block";
+
+  // trade dropdown
+  $("tPlayer").innerHTML = state.roster.map(p=>`<option>${esc(p.name)}</option>`).join("");
+
+  // cut list
+  $("cutList").innerHTML = state.removed.map(p =>
+    `<li><b>${esc(p.name)}</b> — ${esc(p.pos)}, ${p.age}, OVR ${p.ovr}, was ${money(p.salary)} · Reason: ${esc(p.reason||"—")} · Dead money left behind: ${money(p.deadLeft||0)}</li>`).join("");
+  $("cutEmpty").style.display = state.removed.length ? "none" : "block";
+
+  // trade list
+  $("tradeList").innerHTML = state.traded.map(p =>
+    `<li><b>${esc(p.name)}</b> — ${esc(p.pos)}, OVR ${p.ovr} → <b>${esc(p.to)}</b> · Return: ${esc(p.ret||"—")} · Reason: ${esc(p.reason||"—")} · Dead money: ${money(p.deadLeft||0)}</li>`).join("");
+  $("tradeEmpty").style.display = state.traded.length ? "none" : "block";
+
+  // dead ledger
+  $("deadList").innerHTML = state.dead.map(d =>
+    `<li><b>${esc(d.name)}</b> — ${money(d.amount)} (${esc(d.via)})</li>`).join("");
+  $("deadEmpty").style.display = state.dead.length ? "none" : "block";
+
+  document.querySelectorAll("[data-cut]").forEach(b => b.onclick = ()=>cutPlayer(b.dataset.cut));
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = ()=>startEdit(b.dataset.edit));
+  save();
+}
+
+function readForm(){
+  const name = $("fName").value.trim();
+  const pos = $("fPos").value.trim();
+  const age = parseInt($("fAge").value,10);
+  const ovr = parseInt($("fOvr").value,10);
+  const salM = parseFloat($("fSal").value);
+  const guar = parseInt($("fGuar").value,10);
+  if(!name || !pos) { alert("Name and position, GM. Non-negotiable."); return null; }
+  if([age,ovr,salM,guar].some(Number.isNaN)) { alert("Age, Overall, Cap Hit and Guaranteed % all need real numbers."); return null; }
+  if(ovr<0||ovr>99||guar<0||guar>100||salM<0){ alert("Overall is 0–99, Guaranteed % is 0–100, Cap Hit can't be negative."); return null; }
+  return { name, pos, unit: $("fUnit").value, age, ovr, salary: Math.round(salM*1e6), guar };
+}
+
+function clearForm(){ ["fName","fPos","fAge","fOvr","fSal","fGuar"].forEach(id=>$(id).value=""); }
+
+$("addBtn").onclick = () => {
+  const p = readForm(); if(!p) return;
+  if(state.roster.some(x=>x.name.toLowerCase()===p.name.toLowerCase())){ alert("Already on the roster. One of him is enough."); return; }
+  if(totals().used + p.salary > CAP_MAX){ alert("That signing puts you over the $301.2M cap. Cut somebody first — and remember, cuts aren't free here."); return; }
+  // re-signing someone previously cut or traded brings them home and clears their old entry
+  state.removed = state.removed.filter(x=>x.name.toLowerCase()!==p.name.toLowerCase());
+  state.traded  = state.traded.filter(x=>x.name.toLowerCase()!==p.name.toLowerCase());
+  state.roster.push(p);
+  clearForm(); render();
+};
+
+function cutPlayer(name){
+  const i = state.roster.findIndex(p=>p.name===name);
+  if(i<0) return;
+  const reason = prompt("Cut " + name + " — reason for the file? (his dead money still counts against your cap)") ?? "";
+  const p = state.roster[i];
+  const deadAmt = Math.round(p.salary * p.guar/100);
+  p.reason = reason; p.deadLeft = deadAmt;
+  state.removed.push(p);
+  if(deadAmt>0) state.dead.push({name:p.name, amount:deadAmt, via:"cut"});
+  state.roster.splice(i,1);
+  render();
+}
+
+function startEdit(name){
+  const p = state.roster.find(x=>x.name===name); if(!p) return;
+  editingName = name;
+  $("fName").value=p.name; $("fPos").value=p.pos; $("fUnit").value=p.unit;
+  $("fAge").value=p.age; $("fOvr").value=p.ovr; $("fSal").value=(p.salary/1e6); $("fGuar").value=p.guar;
+  $("saveEditBtn").style.display=""; $("cancelEditBtn").style.display=""; $("addBtn").style.display="none";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("saveEditBtn").onclick = () => {
+  const p = readForm(); if(!p) return;
+  const old = state.roster.find(x=>x.name===editingName); if(!old) return;
+  if(p.name.toLowerCase()!==editingName.toLowerCase() && state.roster.some(x=>x.name.toLowerCase()===p.name.toLowerCase())){ alert("That name is already on the roster."); return; }
+  if(totals().used - old.salary + p.salary > CAP_MAX){ alert("That edit puts you over the cap."); return; }
+  Object.assign(old,p);
+  editingName=null; $("saveEditBtn").style.display="none"; $("cancelEditBtn").style.display="none"; $("addBtn").style.display="";
+  clearForm(); render();
+};
+
+$("cancelEditBtn").onclick = () => {
+  editingName=null; $("saveEditBtn").style.display="none"; $("cancelEditBtn").style.display="none"; $("addBtn").style.display="";
+  clearForm();
+};
+
+$("tradeBtn").onclick = () => {
+  const name = $("tPlayer").value;
+  const i = state.roster.findIndex(p=>p.name===name);
+  if(i<0){ alert("Pick a player who's actually on the roster."); return; }
+  const p = state.roster[i];
+  const deadAmt = Math.round(p.salary * p.guar/100 / 2); // trade: new team absorbs half the guarantee hit
+  p.to = $("tTeam").value; p.ret = $("tReturn").value.trim(); p.reason = $("tReason").value.trim(); p.deadLeft = deadAmt;
+  state.traded.push(p);
+  if(deadAmt>0) state.dead.push({name:p.name, amount:deadAmt, via:"trade to " + p.to});
+  state.roster.splice(i,1);
+  $("tReturn").value=""; $("tReason").value="";
+  render();
+};
+
+document.querySelectorAll("th[data-sort]").forEach(th => th.onclick = () => {
+  const k = th.dataset.sort;
+  if(sortKey===k) sortDir *= -1; else { sortKey=k; sortDir = (k==="name"||k==="pos"||k==="unit") ? 1 : -1; }
+  render();
+});
+
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { unitFilter = b.dataset.filter; render(); });
+
+$("resetBtn").onclick = () => { if(confirm("Reset to the seeded 2026 Lions roster? Your moves will be wiped.")){ state = freshState(); editingName=null; render(); } };
+$("clearBtn").onclick = () => { if(confirm("Clear EVERYTHING — roster, cuts, trades, dead money?")){ state = {roster:[],removed:[],traded:[],dead:[]}; render(); } };
+
+$("tTeam").innerHTML = TEAMS.map(t=>`<option>${t}</option>`).join("");
+render();
+</script>
+</body>
+</html>
